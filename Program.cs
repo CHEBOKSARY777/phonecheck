@@ -11,16 +11,7 @@ Console.WriteLine("1. Номер: +7 909 123 45 67");
 var result1 = await client.GetFromJsonAsync<PhoneInfo>(
     $"http://apilayer.net/api/validate?access_key={KEY}&number=79091234567"
 );
-
-if (result1 != null && result1.Valid)
-{
-    Console.WriteLine($"КОРРЕКТНЫЙ");
-    Console.WriteLine($"   Оператор: {result1.Carrier ?? "неизвестен"}");
-}
-else
-{
-    Console.WriteLine($" НЕКОРРЕКТНЫЙ");
-}
+ShowResult(result1);
 
 await Task.Delay(1500);
 
@@ -28,16 +19,7 @@ Console.WriteLine("\n2. Номер: +7 705 111 89 98");
 var result2 = await client.GetFromJsonAsync<PhoneInfo>(
     $"http://apilayer.net/api/validate?access_key={KEY}&number=77051118998"
 );
-
-if (result2 != null && result2.Valid)
-{
-    Console.WriteLine($" КОРРЕКТНЫЙ");
-    Console.WriteLine($"   Оператор: {result2.Carrier ?? "неизвестен"}");
-}
-else
-{
-    Console.WriteLine($" НЕКОРРЕКТНЫЙ");
-}
+ShowResult(result2);
 
 Console.WriteLine("\n3. Введите свой номер:");
 Console.Write("Введите номер (без +): ");
@@ -48,16 +30,8 @@ if (!string.IsNullOrEmpty(userInput))
     var result3 = await client.GetFromJsonAsync<PhoneInfo>(
         $"http://apilayer.net/api/validate?access_key={KEY}&number={userInput}"
     );
-
-    if (result3 != null && result3.Valid)
-    {
-        Console.WriteLine($" КОРРЕКТНЫЙ");
-        Console.WriteLine($"   Оператор: {result3.Carrier ?? "неизвестен"}");
-    }
-    else
-    {
-        Console.WriteLine($" НЕКОРРЕКТНЫЙ");
-    }
+    Console.WriteLine("\nРезультат:");
+    ShowResult(result3);
 }
 else
 {
@@ -65,8 +39,26 @@ else
 }
 
 Console.WriteLine("\n=== ГОТОВО ===");
-Console.WriteLine("Нажмите Enter для выхода...");
 Console.ReadLine();
+
+void ShowResult(PhoneInfo? info)
+{
+    if (info == null)
+    {
+        Console.WriteLine("Ошибка запроса");
+        return;
+    }
+
+    if (info.Valid)
+    {
+        Console.WriteLine($" КОРРЕКТНЫЙ");
+        Console.WriteLine($" Оператор: {info.Carrier ?? "неизвестен"}");
+    }
+    else
+    {
+        Console.WriteLine($" НЕКОРРЕКТНЫЙ");
+    }
+}
 
 public class PhoneInfo
 {
